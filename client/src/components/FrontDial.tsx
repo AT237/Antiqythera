@@ -137,22 +137,39 @@ export function FrontDial({ positions }: FrontDialProps) {
         />
 
         {[
-          { angle: positions.mercury, radius: 70, color: "hsl(30 60% 70%)" },
-          { angle: positions.venus, radius: 75, color: "hsl(40 70% 75%)" },
-          { angle: positions.mars, radius: 80, color: "hsl(10 60% 60%)" },
-          { angle: positions.jupiter, radius: 90, color: "hsl(25 50% 65%)" },
-          { angle: positions.saturn, radius: 95, color: "hsl(35 40% 55%)" },
-        ].map((planet, i) => (
-          <circle
-            key={i}
-            cx={200 + Math.cos((planet.angle - 90) * Math.PI / 180) * planet.radius}
-            cy={200 + Math.sin((planet.angle - 90) * Math.PI / 180) * planet.radius}
-            r="3"
-            fill={planet.color}
-            stroke="hsl(30 30% 20%)"
-            strokeWidth="0.5"
-          />
-        ))}
+          { angle: positions.mercury, radius: 70, color: "hsl(0 0% 55%)", letter: "M", name: "Mercurius" },
+          { angle: positions.venus, radius: 75, color: "hsl(45 100% 65%)", letter: "V", name: "Venus" },
+          { angle: positions.mars, radius: 80, color: "hsl(0 50% 55%)", letter: "M", name: "Mars" },
+          { angle: positions.jupiter, radius: 90, color: "hsl(35 75% 60%)", letter: "J", name: "Jupiter" },
+          { angle: positions.saturn, radius: 95, color: "hsl(30 65% 65%)", letter: "S", name: "Saturnus" },
+        ].map((planet, i) => {
+          const x = 200 + Math.cos((planet.angle - 90) * Math.PI / 180) * planet.radius;
+          const y = 200 + Math.sin((planet.angle - 90) * Math.PI / 180) * planet.radius;
+          return (
+            <g key={i}>
+              <circle
+                cx={x}
+                cy={y}
+                r="7"
+                fill={planet.color}
+                stroke="hsl(30 30% 20%)"
+                strokeWidth="1"
+                style={{ filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.4))' }}
+              />
+              <text
+                x={x}
+                y={y}
+                textAnchor="middle"
+                dominantBaseline="central"
+                className="font-serif font-bold text-[10px]"
+                fill="hsl(30 30% 15%)"
+                style={{ userSelect: 'none' }}
+              >
+                {planet.letter}
+              </text>
+            </g>
+          );
+        })}
 
         <circle cx="200" cy="200" r="5" fill="hsl(30 40% 30%)" stroke="hsl(35 50% 45%)" strokeWidth="1" />
       </svg>
