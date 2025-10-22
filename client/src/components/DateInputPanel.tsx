@@ -3,8 +3,9 @@ import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon } from "lucide-react";
-import { format } from "date-fns";
+import { Slider } from "@/components/ui/slider";
+import { CalendarIcon, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { format, addDays, addMonths, addYears } from "date-fns";
 
 interface DateInputPanelProps {
   selectedDate: Date;
@@ -13,6 +14,19 @@ interface DateInputPanelProps {
 
 export function DateInputPanel({ selectedDate, onDateChange }: DateInputPanelProps) {
   const [open, setOpen] = useState(false);
+  const [dayOffset, setDayOffset] = useState(0);
+
+  const handleDayChange = (value: number[]) => {
+    const newOffset = value[0];
+    setDayOffset(newOffset);
+    const newDate = addDays(selectedDate, newOffset - dayOffset);
+    onDateChange(newDate);
+  };
+
+  const adjustDate = (days: number) => {
+    const newDate = addDays(selectedDate, days);
+    onDateChange(newDate);
+  };
 
   return (
     <Card className="h-fit">
@@ -50,6 +64,75 @@ export function DateInputPanel({ selectedDate, onDateChange }: DateInputPanelPro
               />
             </PopoverContent>
           </Popover>
+        </div>
+
+        <div className="space-y-4">
+          <label className="text-sm font-medium">Tijdwiel - Draai door de tijd</label>
+          
+          <div className="flex items-center gap-2">
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={() => adjustDate(-365)}
+              data-testid="button-year-back"
+              title="1 jaar terug"
+            >
+              <ChevronsLeft className="h-4 w-4" />
+            </Button>
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={() => adjustDate(-30)}
+              data-testid="button-month-back"
+              title="1 maand terug"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <div className="flex-1 px-2">
+              <Slider
+                value={[dayOffset]}
+                onValueChange={handleDayChange}
+                min={-730}
+                max={730}
+                step={1}
+                className="w-full"
+                data-testid="slider-day-adjust"
+              />
+            </div>
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={() => adjustDate(30)}
+              data-testid="button-month-forward"
+              title="1 maand vooruit"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={() => adjustDate(365)}
+              data-testid="button-year-forward"
+              title="1 jaar vooruit"
+            >
+              <ChevronsRight className="h-4 w-4" />
+            </Button>
+          </div>
+
+          <div className="text-center">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setDayOffset(0);
+                onDateChange(new Date(100, 5, 15));
+              }}
+              data-testid="button-reset-date"
+              className="text-xs"
+            >
+              Reset naar standaard
+            </Button>
+          </div>
         </div>
 
         <div className="rounded-md border p-4 space-y-2">
