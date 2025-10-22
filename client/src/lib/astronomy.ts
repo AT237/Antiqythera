@@ -1,3 +1,5 @@
+import * as Astronomy from 'astronomy-engine';
+
 export interface AstronomicalPositions {
   sun: number;
   moon: number;
@@ -22,18 +24,34 @@ const ZODIAC_SIGNS = [
   "Sagittarius", "Capricorn", "Aquarius", "Pisces"
 ];
 
+function calculateGeocentricLongitude(body: Astronomy.Body, time: Astronomy.AstroTime): number {
+  const geoVector = Astronomy.GeoVector(body, time, false);
+  const ecliptic = Astronomy.Ecliptic(geoVector);
+  return ecliptic.elon;
+}
+
+function getMoonPhase(time: Astronomy.AstroTime): number {
+  const sunLon = calculateGeocentricLongitude(Astronomy.Body.Sun, time);
+  const moonEcliptic = Astronomy.EclipticGeoMoon(time);
+  let phase = moonEcliptic.lon - sunLon;
+  if (phase < 0) phase += 360;
+  return phase;
+}
+
 export function calculateAstronomicalPositions(date: Date): AstronomicalPositions {
-  const daysSinceEpoch = (date.getTime() - new Date(2000, 0, 1).getTime()) / (1000 * 60 * 60 * 24);
+  const time = new Astronomy.AstroTime(date);
   
-  const sunAngle = (daysSinceEpoch * 0.9856) % 360;
-  const moonAngle = (daysSinceEpoch * 13.176358) % 360;
-  const moonPhase = ((daysSinceEpoch % 29.53) / 29.53) * 360;
+  const sunAngle = calculateGeocentricLongitude(Astronomy.Body.Sun, time);
   
-  const mercuryAngle = (daysSinceEpoch * 4.0923) % 360;
-  const venusAngle = (daysSinceEpoch * 1.6021) % 360;
-  const marsAngle = (daysSinceEpoch * 0.5240) % 360;
-  const jupiterAngle = (daysSinceEpoch * 0.0831) % 360;
-  const saturnAngle = (daysSinceEpoch * 0.0335) % 360;
+  const moonEcliptic = Astronomy.EclipticGeoMoon(time);
+  const moonAngle = moonEcliptic.lon;
+  const moonPhase = getMoonPhase(time);
+  
+  const mercuryAngle = calculateGeocentricLongitude(Astronomy.Body.Mercury, time);
+  const venusAngle = calculateGeocentricLongitude(Astronomy.Body.Venus, time);
+  const marsAngle = calculateGeocentricLongitude(Astronomy.Body.Mars, time);
+  const jupiterAngle = calculateGeocentricLongitude(Astronomy.Body.Jupiter, time);
+  const saturnAngle = calculateGeocentricLongitude(Astronomy.Body.Saturn, time);
   
   const zodiacIndex = Math.floor((sunAngle / 30)) % 12;
   
